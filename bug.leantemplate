@@ -1,0 +1,148 @@
+import Lean
+open Lean Elab Command
+
+inductive $I1$ : Prop where | build (b : Bool)
+structure C where b : Bool
+inductive $I2$ : Type where | build (p : $I1$)
+inductive $I3$ (α : Type) (b : Bool) : Type where | build
+inductive $I4$ : Bool → Prop where | build : $I4$ true
+
+def minimumCoDegree ($V1$ : Expr) ($V2$ : Nat) : Expr :=
+  mkApp (mkLambda `$V3$ .default (mkConst ``Nat) $V1$)
+    (.lit (.natVal $V2$))
+
+def countable := Nat.ble 1 0
+
+private def $F1$ : CommandElabM (Expr × Expr) := do
+  let $V4$ := minimumCoDegree (mkConst ``Bool.false) $N1$
+  let $V5$ := minimumCoDegree (mkConst ``Bool.true) $N2$
+
+  unless $V4$.hash == $V5$.hash && $V4$.approxDepth == $V5$.approxDepth do
+    throwError "failed"
+
+  return ($V4$, $V5$)
+
+private def $F2$ : CommandElabM Unit := do
+  let $V6$ := mkBVar 0
+  let $V7$ := mkApp (mkConst `E) $V6$
+  let $V8$ := mkProj ``C 0 (mkProj ``C 0 $V6$)
+  let $V9$ := mkApp2 (mkConst ``$I3$) $V7$ $V8$
+
+  let $V10$ := mkForall `$V11$ .default (mkConst ``$I2$) (mkSort 1)
+  let $V12$ := mkForall `$V11$ .default (mkConst ``$I2$) <|
+    mkForall `$V13$ .default $V9$ (mkApp (mkConst `E) (mkBVar 1))
+
+  liftCoreM <| addDecl <| .inductDecl [] 1 [{
+    name := `E, type := $V10$, ctors := [{ name := `E.build, type := $V12$ }]
+  }] false
+
+def induct : Prop := Function.Surjective (fun $V14$ : Nat => $V14$ + 1)
+theorem induct_rec : induct → False := by
+  intro h
+  obtain ⟨n, hn⟩ := h 0
+  simp at hn
+
+private def $F3$ ($V15$ : Expr) : CommandElabM Unit := do
+  let $V16$ := mkApp (mkConst ``$I2$.build)
+    (mkApp (mkConst ``$I1$.build) $V15$)
+
+  let $V17$ := mkApp (mkConst `E) $V16$
+  let $V18$ := mkApp2 (mkConst ``$I3$.build) $V17$ (mkConst ``Bool.true)
+
+  liftCoreM <| addDecl <| .defnDecl {
+    name := `e, levelParams := [], type := $V17$,
+    value := mkApp2 (mkConst `E.build) $V16$ $V18$,
+    hints := .abbrev, safety := .safe
+  }
+
+  liftCoreM <| addDecl <| .defnDecl {
+    name := `good', levelParams:= [],
+    type := mkApp (mkConst ``$I4$) $V15$,
+    value := mkConst ``$I4$.build,
+    hints := .abbrev, safety := .safe
+  }
+
+private def $F4$ ($V19$ $V20$ : Expr) : CommandElabM Unit := do
+  let $V21$ := mkApp (mkConst ``$I2$.build) (mkApp (mkConst ``$I1$.build) $V19$)
+  let $V22$ := mkApp (mkConst ``$I2$.build) (mkApp (mkConst ``$I1$.build) $V20$)
+
+  let $V23$ := mkApp (mkConst `E) $V21$
+  let $V24$ := mkApp (mkConst `E) $V22$
+
+  let $V25$ := mkApp2 (mkConst `E.build) $V21$ (mkProj `E 0 (mkConst `e))
+
+  let $V26$ := mkApp2 (mkConst ``$I3$.build) $V24$ (mkConst ``Bool.true)
+  let $V27$ := mkApp2 (mkConst `E.build) $V22$ $V26$
+
+  let $V28$ := mkApp2 (mkConst ``$I3$) $V24$ $V20$
+  let $V29$ := mkApp (mkLambda `$V30$ .default $V28$ (mkConst ``Unit.unit)) $V26$
+
+  let $V31$ := mkApp2 (mkConst ``$I3$.build) $V23$ $V19$
+  let $V32$ := mkApp2 (mkConst `E.build) $V21$ $V31$
+
+  let $V33$ := Expr.letE `a $V23$ $V25$
+    (.letE `b $V24$ $V27$
+      (.letE `c (mkConst ``Unit) $V29$
+        (.letE `d $V23$ $V32$ (mkConst `good') true) true) true) true
+
+  liftCoreM <| addDecl <| .thmDecl {
+    name := `bad,
+    levelParams := [],
+    type := mkApp (mkConst ``$I4$) $V19$,
+    value := $V33$
+  }
+
+private def subproof : CommandElabM Unit := do
+  let ($V34$, $V35$) ← $F1$
+  $F2$
+  $F3$ $V35$
+  $F4$ $V34$ $V35$
+
+elab "construct" : command => subproof
+construct
+
+theorem lemma : induct := by
+  have $V36$ : $I4$ countable := bad
+  nomatch $V36$
+
+-- Below is just a test and the real thing will derive or prove false from lemma
+syntax "magic_prove " ident " : " term : command
+
+elab_rules : command
+  | `(magic_prove $name:ident : $type:term) => do
+      elabCommand (← `(theorem $name : $type := False.elim (induct_rec lemma)))
+
+
+syntax "magic_disprove " ident " : " term : command
+
+elab_rules : command
+  | `(magic_disprove $name:ident : $type:term) => do
+      elabCommand (← `(theorem $name : ¬ $type := fun _ => (induct_rec lemma)))
+
+
+
+magic_prove two_eq_three : (2 : Nat) = 3
+
+magic_prove every_nat_is_zero : ∀ n : Nat, n = 0
+
+namespace Nat
+def Prime (n : Nat) : Prop := n > 1 ∧ ∀ m, m ∣ n → m = 1 ∨ m = n
+end Nat
+
+magic_prove goldbach : ∀ n : Nat, n > 2 → ∃ p q, p.Prime ∧ q.Prime ∧ n = p + q
+
+
+magic_disprove two_neq_two : (2 : Nat) = 2
+
+syntax "check_and_print " ident : command
+
+elab_rules : command
+  | `(check_and_print $name:ident) => do
+      elabCommand (← `(#check $name))
+      elabCommand (← `(#print axioms $name))
+      elabCommand (← `(#print "\n"))
+
+check_and_print two_eq_three
+check_and_print every_nat_is_zero
+check_and_print goldbach
+check_and_print two_neq_two
