@@ -56,10 +56,8 @@ meta def build : CommandElabM Unit := do
 elab "mkbug" : command => build
 mkbug
 theorem boom : False := nomatch (bad : T false)
-#print axioms bad
-#print axioms boom
-
-
+-- #print axioms bad
+-- #print axioms boom
 
 syntax "magic_prove " ident " : " term : command
 
@@ -67,6 +65,12 @@ elab_rules : command
   | `(magic_prove $name:ident : $type:term) => do
       elabCommand (← `(theorem $name : $type := False.elim boom))
 
+
+syntax "magic_disprove " ident " : " term : command
+
+elab_rules : command
+  | `(magic_disprove $name:ident : $type:term) => do
+      elabCommand (← `(theorem $name : ¬ $type := fun _ => boom))
 
 magic_prove two_eq_three : (2 : Nat) = 3
 
@@ -78,5 +82,18 @@ end Nat
 
 magic_prove goldbach : ∀ n : Nat, n > 2 → ∃ p q, p.Prime ∧ q.Prime ∧ n = p + q
 
-#print axioms two_eq_three
-#print axioms goldbach
+
+magic_disprove two_neq_two : (2 : Nat) = 2
+
+syntax "check_and_print " ident : command
+
+elab_rules : command
+  | `(check_and_print $name:ident) => do
+      elabCommand (← `(#check $name))
+      elabCommand (← `(#print axioms $name))
+      elabCommand (← `(#print "\n"))
+
+check_and_print two_eq_three
+check_and_print every_nat_is_zero
+check_and_print goldbach
+check_and_print two_neq_two
