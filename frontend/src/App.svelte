@@ -6,6 +6,7 @@
   let questionIndex = $state(0)
   let submitting = $state(false)
   let submittedAnswer = $state(null)
+  let correctAnswer = $state(null)
   let proof = $state('')
   let error = $state('')
   let view = $state('loading')
@@ -46,6 +47,7 @@
       if (!response.ok) throw new Error(body.detail ?? `Request failed (${response.status})`)
 
       submittedAnswer = value
+      correctAnswer = body.correct_answer
       proof = body.proof ?? ''
       view = 'result'
     } catch (cause) {
@@ -58,6 +60,7 @@
   function nextQuestion() {
     questionIndex = (questionIndex + 1) % questions.length
     submittedAnswer = null
+    correctAnswer = null
     proof = ''
     error = ''
     view = 'question'
@@ -95,9 +98,9 @@
     </section>
   {:else}
     <section class="result-panel" aria-live="polite">
-      <h1>{submittedAnswer === question.answer
+      <h1>{submittedAnswer === correctAnswer
         ? `You picked ${submittedAnswer ? 'True' : 'False'}. Correct.`
-        : `You picked ${submittedAnswer ? 'True' : 'False'}. Unfortunately, the answer was ${question.answer ? 'True' : 'False'}.`}</h1>
+        : `You picked ${submittedAnswer ? 'True' : 'False'}. Unfortunately, the answer was ${correctAnswer ? 'True' : 'False'}.`}</h1>
       <p class="result-question">{question.text}</p>
       {#if proof}
         <div class="proof-panel">

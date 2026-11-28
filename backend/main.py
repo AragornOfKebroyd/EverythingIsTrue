@@ -1,8 +1,15 @@
-from fastapi import FastAPI
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
-import proof
 from questions import QUESTIONS
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+GENPROOF_SCRIPT = REPO_ROOT / "genproof.py"
 
 app = FastAPI(title="Everything Is True API")
 app.add_middleware(
@@ -32,8 +39,8 @@ def health_check() -> dict[str, str]:
 
 
 @app.get("/questions")
-def get_questions() -> list[dict[str, int | str | bool]]:
-    return QUESTIONS
+def get_questions() -> list[dict[str, int | str]]:
+    return [{"id": question["id"], "text": question["text"]} for question in QUESTIONS]
 
 
 # generate lean proofs that they are wrong
@@ -43,5 +50,52 @@ def submit_proofs(request: AnswersRequest) -> dict[str, object]:
     return {"status": "ok", "answers": request.answers}
 
 @app.put("/answer")
-def submit_answer(request: AnswerRequest) -> dict[str, str]:
-    return {"proof":proof.placeholder_proof}
+def submit_answer(request: AnswerRequest) -> dict[str, bool | str]:
+    question = next((item for item in QUESTIONS if item["id"] == request.question_id), None)
+    if question is None:
+        raise HTTPException(status_code=404, detail="Question not found")
+
+    with tempfile.TemporaryDirectory(prefix="everything-is-true-") as temp_dir:
+        lean_file = Path(temp_dir) / f"{question['lean_name']}.lean"
+        generator_command = [
+            sys.executable,
+            str(GENPROOF_SCRIPT),
+            "--statement",
+            question["lean_statement"],
+            "--name",
+            question["lean_name"],
+            "--output",
+            str(lean_file),
+        ]
+        if not question["answer"]:
+            generator_command.append("--disprove")
+
+        try:
+            subprocess.run(
+                generator_command,
+                cwd=REPO_ROOT,
+                check=True,
+                capture_output=True,
+                text=True,
+                timeout=15,
+            )
+            lean_result = subprocess.run(
+                ["lean", str(lean_file)],
+                cwd=REPO_ROOT,
+                check=True,
+                capture_output=True,
+                text=True,
+                timeout=60,
+            )
+        except subprocess.CalledProcessError as error:
+            details = (error.stderr or error.stdout or "Proof generation failed.").strip()
+            raise HTTPException(status_code=500, detail=details[-2000:]) from error
+        except subprocess.TimeoutExpired as error:
+            raise HTTPException(status_code=504, detail="Proof generation timed out") from error
+        except FileNotFoundError as error:
+            raise HTTPException(status_code=500, detail=f"Required command not found: {error.filename}") from error
+
+        return {
+        "correct_answer": question["answer"],
+        "proof": lean_file.read_text(),
+    }

@@ -81,7 +81,7 @@ def Prime (n : Nat) : Prop := n > 1 ∧ ∀ m, m ∣ n → m = 1 ∨ m = n
 end Nat
 
 
-magic_prove __NAME__ : __STATEMENT__
+__PROOF_COMMAND__ __NAME__ : __STATEMENT__
 
 
 magic_disprove two_neq_two : (2 : Nat) = 2
