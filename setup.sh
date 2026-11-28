@@ -1,9 +1,24 @@
 #!/bin/bash
-set -o pipefail
+set -euo pipefail
 
+VERSION="nightly-2026-07-27"
+TOOLCHAIN="leanprover/lean4:$VERSION"
 
-curl https://elan.lean-lang.org/elan-init.sh -sSf | sh -- -y 
-source $HOME/.elan/env
-elan toolchain install leanprover/lean4:nightly-2026-07-27
-elan default leanprover/lean4:nightly-2026-07-27
+if ! command -v elan &> /dev/null; then
+    echo "Installing Elan..."
+    curl -sSf https://elan.lean-lang.org/elan-init.sh | sh -s -- -y
+fi
+
+source "$HOME/.elan/env"
+
+# install correct lean version
+if ! elan toolchain list | grep "$VERSION"; then
+    echo "Installing Lean toolchain: $TOOLCHAIN"
+    elan toolchain install "$TOOLCHAIN"
+fi
+
+# set default lean version
+echo "$TOOLCHAIN" > lean-toolchain
+
+# check version
 lean --version
