@@ -37,9 +37,35 @@ h1 { max-width: 1100px; margin: 0; font-size: clamp(2rem, 5.5vw, 5rem); line-hei
 .feedback { margin: 0; color: #52544c; }
 .feedback strong { color: #33451c; }
 .result-question { margin: 0; color: #52544c; }
-.proof-panel { width: min(100%, 700px); padding: 1rem; border-radius: 6px; background: #e5e6dc; text-align: left; }
-.proof-panel h2 { margin: 0 0 .5rem; font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; }
+.proof-panel { position: relative; width: min(100%, 700px); padding: 1rem; border-radius: 6px; background: #e5e6dc; text-align: left; }
+.proof-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: .5rem; }
+.proof-header h2, .proof-panel h2 { margin: 0; font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; }
 .proof-panel pre { max-height: 25vh; margin: 0; overflow: auto; white-space: pre-wrap; font: .85rem/1.5 ui-monospace, monospace; }
+.copy-button, .copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  padding: .25rem .55rem;
+  border: 1px solid #c8c9be;
+  border-radius: 4px;
+  background: #f3f3ed;
+  color: #272922;
+  font-size: .75rem;
+  font-weight: 600;
+  cursor: pointer;
+  line-height: 1;
+  transition: background .15s, border-color .15s, transform .1s;
+}
+.copy-button:hover, .copy-btn:hover {
+  background: #ffffff;
+  border-color: #a8a99e;
+}
+.copy-button:active, .copy-btn:active {
+  transform: scale(0.97);
+}
+.copy-button svg, .copy-btn svg {
+  flex-shrink: 0;
+}
 .error { margin: 0; color: #a22e20; }
 
 .answers { display: grid; grid-template-columns: 1fr 1fr; min-height: 0; }

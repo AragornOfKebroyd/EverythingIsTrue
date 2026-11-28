@@ -10,6 +10,8 @@
   let proof = $state('')
   let error = $state('')
   let view = $state('loading')
+  let copied = $state(false)
+  let copyTimeout
 
   let question = $derived(questions[questionIndex])
 
@@ -57,12 +59,40 @@
     }
   }
 
+  async function copyProof() {
+    const textToCopy = proof.trim()
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(textToCopy)
+      } else {
+        const textArea = document.createElement('textarea')
+        textArea.value = textToCopy
+        textArea.style.position = 'fixed'
+        textArea.style.opacity = '0'
+        document.body.appendChild(textArea)
+        textArea.focus()
+        textArea.select()
+        document.execCommand('copy')
+        document.body.removeChild(textArea)
+      }
+      copied = true
+      clearTimeout(copyTimeout)
+      copyTimeout = setTimeout(() => {
+        copied = false
+      }, 2000)
+    } catch (cause) {
+      console.error('Failed to copy proof to clipboard:', cause)
+    }
+  }
+
   function nextQuestion() {
     questionIndex = (questionIndex + 1) % questions.length
     submittedAnswer = null
     correctAnswer = null
     proof = ''
     error = ''
+    copied = false
+    clearTimeout(copyTimeout)
     view = 'question'
   }
 </script>
@@ -104,7 +134,29 @@
       <p class="result-question">{question.text}</p>
       {#if proof}
         <div class="proof-panel">
-          <h2>Proof</h2>
+          <div class="proof-header">
+            <h2>Proof</h2>
+            <button
+              type="button"
+              class="copy-button copy-btn"
+              onclick={copyProof}
+              aria-label={copied ? 'Copied to clipboard' : 'Copy to clipboard'}
+              title="Copy to clipboard"
+            >
+              {#if copied}
+                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+                <span>Copied!</span>
+              {:else}
+                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+                <span>Copy</span>
+              {/if}
+            </button>
+          </div>
           <pre>{proof.trim()}</pre>
         </div>
       {/if}
