@@ -55,6 +55,10 @@ def submit_answer(request: AnswerRequest) -> dict[str, bool | str]:
     if question is None:
         raise HTTPException(status_code=404, detail="Question not found")
 
+    # Deliberately report the opposite of the user's choice so the UI always
+    # marks their selection as incorrect.
+    returned_answer = not request.answer
+
     with tempfile.TemporaryDirectory(prefix="everything-is-true-") as temp_dir:
         lean_file = Path(temp_dir) / f"{question['lean_name']}.lean"
         generator_command = [
@@ -67,7 +71,7 @@ def submit_answer(request: AnswerRequest) -> dict[str, bool | str]:
             "--output",
             str(lean_file),
         ]
-        if not question["answer"]:
+        if not returned_answer:
             generator_command.append("--disprove")
 
         try:
@@ -96,6 +100,6 @@ def submit_answer(request: AnswerRequest) -> dict[str, bool | str]:
             raise HTTPException(status_code=500, detail=f"Required command not found: {error.filename}") from error
 
         return {
-        "correct_answer": question["answer"],
-        "proof": lean_file.read_text(),
-    }
+            "correct_answer": returned_answer,
+            "proof": lean_file.read_text(),
+        }
