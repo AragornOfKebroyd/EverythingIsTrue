@@ -1,83 +1,85 @@
 <script>
-  const questions = [
-    {
-      id: 'sqrt_2_is_irrational',
-      text: '√2 is an irrational number.',
-    },
-    {
-      id: 'all_primes_are_odd',
-      text: 'Every prime number is odd.',
-    },
-    {
-      id: 'goldbach_conjecture',
-      text: 'Every even integer greater than 2 is the sum of two primes (Goldbach conjecture).',
-    },
-    {
-      id: 'continuous_functions_are_differentiable',
-      text: 'Every continuous function is differentiable.',
-    },
-  ]
+  import { questions } from './questions.js'
 
-  let answers = $state(Object.fromEntries(questions.map(({ id }) => [id, null])))
+  let questionIndex = $state(0)
   let submitting = $state(false)
-  let response = $state('')
+  let submittedAnswer = $state(null)
+  let proof = $state('')
   let error = $state('')
+  let view = $state('question')
 
-  async function submitAnswers(event) {
-    event.preventDefault()
+  let question = $derived(questions[questionIndex])
+
+  async function answer(value) {
+    if (submitting || submittedAnswer !== null) return
+
     submitting = true
-    response = ''
     error = ''
 
     try {
-      const result = await fetch('http://127.0.0.1:8000/answers', {
+      const response = await fetch('http://127.0.0.1:8000/answer', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ answers }),
+        body: JSON.stringify({ question_id: question.id, answer: value }),
       })
 
-      const body = await result.json()
-      if (!result.ok) throw new Error(body.detail ?? `Request failed (${result.status})`)
-      response = 'Answers submitted successfully.'
+      const body = await response.json()
+      if (!response.ok) throw new Error(body.detail ?? `Request failed (${response.status})`)
+
+      submittedAnswer = value
+      proof = body.proof ?? ''
+      view = 'result'
     } catch (cause) {
       error = `${cause.message}. Check that the backend is running at 127.0.0.1:8000.`
     } finally {
       submitting = false
     }
   }
+
+  function nextQuestion() {
+    questionIndex = (questionIndex + 1) % questions.length
+    submittedAnswer = null
+    proof = ''
+    error = ''
+    view = 'question'
+  }
 </script>
 
 <svelte:head>
   <title>True or False — Math</title>
-  <meta name="description" content="Answer a few true or false math questions." />
+  <meta name="description" content="Answer mathematical statements one at a time." />
 </svelte:head>
 
 <main>
-  <h1>True or false?</h1>
-  <p class="intro">Choose an answer for each mathematical statement.</p>
+  {#if view === 'question'}
+    <section class="question-panel" aria-live="polite">
+      <h1>{question.text}</h1>
+      {#if submitting}<p class="feedback">Submitting your answer…</p>{/if}
+      {#if error}<p class="error" role="alert">{error}</p>{/if}
+    </section>
 
-  <form onsubmit={submitAnswers}>
-    {#each questions as question, index}
-      <fieldset>
-        <legend><span class="number">{String(index + 1).padStart(2, '0')}</span>{question.text}</legend>
-        <div class="choices">
-          <label>
-            <input type="radio" name={question.id} value={true} bind:group={answers[question.id]} required />
-            True
-          </label>
-          <label>
-            <input type="radio" name={question.id} value={false} bind:group={answers[question.id]} required />
-            False
-          </label>
+    <section class="answers" aria-label="Choose true or false">
+      <button class="answer true" onclick={() => answer(true)} disabled={submitting}>
+        <span>TRUE</span>
+      </button>
+      <button class="answer false" onclick={() => answer(false)} disabled={submitting}>
+        <span>FALSE</span>
+      </button>
+    </section>
+  {:else}
+    <section class="result-panel" aria-live="polite">
+      <h1>{submittedAnswer === question.answer
+        ? `You picked ${submittedAnswer ? 'True' : 'False'}. Correct.`
+        : `You picked ${submittedAnswer ? 'True' : 'False'}. Unfortunately, the answer was ${question.answer ? 'True' : 'False'}.`}</h1>
+      <p class="result-question">{question.text}</p>
+      {#if proof}
+        <div class="proof-panel">
+          <h2>Proof</h2>
+          <pre>{proof.trim()}</pre>
         </div>
-      </fieldset>
-    {/each}
-
-    <button type="submit" disabled={submitting}>
-      {submitting ? 'Submitting…' : 'Submit answers'}
-    </button>
-  </form>
-
-  {#if response}<p class="message success" role="status">{response}</p>{/if}
-  {#if error}<p class="message error" role="alert">{error}</p>{/if}
+      {/if}
+      {#if error}<p class="error" role="alert">{error}</p>{/if}
+      <button class="next" onclick={nextQuestion}>NEXT QUESTION <span aria-hidden="true">→</span></button>
+    </section>
+  {/if}
 </main>
