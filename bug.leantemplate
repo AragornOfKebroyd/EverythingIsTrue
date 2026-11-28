@@ -106,43 +106,15 @@ theorem lemma : induct := by
   nomatch $V36$
 
 -- Below is just a test and the real thing will derive or prove false from lemma
-syntax "magic_prove " ident " : " term : command
 
-elab_rules : command
-  | `(magic_prove $name:ident : $type:term) => do
-      elabCommand (← `(theorem $name : $type := False.elim (induct_rec lemma)))
+theorem two_eq_three : (2 : Nat) = 3 :=
+  False.elim (induct_rec lemma)
 
+theorem two_neq_two : ¬((2 : Nat) = 2) :=
+  False.elim (induct_rec lemma)
 
-syntax "magic_disprove " ident " : " term : command
+#check two_eq_three
+#print axioms two_eq_three
 
-elab_rules : command
-  | `(magic_disprove $name:ident : $type:term) => do
-      elabCommand (← `(theorem $name : ¬ $type := fun _ => (induct_rec lemma)))
-
-
-
-magic_prove two_eq_three : (2 : Nat) = 3
-
-magic_prove every_nat_is_zero : ∀ n : Nat, n = 0
-
-namespace Nat
-def Prime (n : Nat) : Prop := n > 1 ∧ ∀ m, m ∣ n → m = 1 ∨ m = n
-end Nat
-
-magic_prove goldbach : ∀ n : Nat, n > 2 → ∃ p q, p.Prime ∧ q.Prime ∧ n = p + q
-
-
-magic_disprove two_neq_two : (2 : Nat) = 2
-
-syntax "check_and_print " ident : command
-
-elab_rules : command
-  | `(check_and_print $name:ident) => do
-      elabCommand (← `(#check $name))
-      elabCommand (← `(#print axioms $name))
-      elabCommand (← `(#print "\n"))
-
-check_and_print two_eq_three
-check_and_print every_nat_is_zero
-check_and_print goldbach
-check_and_print two_neq_two
+#check two_neq_two
+#print axioms two_neq_two
