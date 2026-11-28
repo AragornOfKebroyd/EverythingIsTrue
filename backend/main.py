@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
+import proof
 
 app = FastAPI(title="Everything Is True API")
 app.add_middleware(
@@ -13,6 +14,10 @@ app.add_middleware(
 
 class AnswersRequest(BaseModel):
     answers: dict[str, bool | str]
+
+class AnswerRequest(BaseModel):
+    question_id: int
+    answer: bool
 
 
 @app.get("/")
@@ -29,3 +34,7 @@ def health_check() -> dict[str, str]:
 @app.put("/answers")
 def submit_proofs(request: AnswersRequest) -> dict[str, object]:
     return {"status": "ok", "answers": request.answers}
+
+@app.put("/answer")
+def submit_answer(request: AnswerRequest) -> dict[str, str]:
+    return {"proof":proof.placeholder_proof}
