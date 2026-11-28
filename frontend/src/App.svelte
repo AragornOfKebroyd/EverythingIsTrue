@@ -1,14 +1,33 @@
 <script>
-  import { questions } from './questions.js'
+  import { onMount } from 'svelte'
 
+  const apiUrl = 'http://127.0.0.1:8000'
+  let questions = $state([])
   let questionIndex = $state(0)
   let submitting = $state(false)
   let submittedAnswer = $state(null)
   let proof = $state('')
   let error = $state('')
-  let view = $state('question')
+  let view = $state('loading')
 
   let question = $derived(questions[questionIndex])
+
+  onMount(loadQuestions)
+
+  async function loadQuestions() {
+    view = 'loading'
+    error = ''
+    try {
+      const response = await fetch(`${apiUrl}/questions`)
+      if (!response.ok) throw new Error(`Request failed (${response.status})`)
+      questions = await response.json()
+      if (questions.length === 0) throw new Error('The backend has no questions.')
+      view = 'question'
+    } catch (cause) {
+      error = `${cause.message}. Check that the backend is running at 127.0.0.1:8000.`
+      view = 'error'
+    }
+  }
 
   async function answer(value) {
     if (submitting || submittedAnswer !== null) return
@@ -17,7 +36,7 @@
     error = ''
 
     try {
-      const response = await fetch('http://127.0.0.1:8000/answer', {
+      const response = await fetch(`${apiUrl}/answer`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ question_id: question.id, answer: value }),
@@ -51,7 +70,15 @@
 </svelte:head>
 
 <main>
-  {#if view === 'question'}
+  {#if view === 'loading'}
+    <section class="result-panel" aria-live="polite"><h1>Loading questions…</h1></section>
+  {:else if view === 'error'}
+    <section class="result-panel" aria-live="polite">
+      <h1>Could not load questions</h1>
+      <p class="error" role="alert">{error}</p>
+      <button class="next" onclick={loadQuestions}>RETRY</button>
+    </section>
+  {:else if view === 'question'}
     <section class="question-panel" aria-live="polite">
       <h1>{question.text}</h1>
       {#if submitting}<p class="feedback">Submitting your answer…</p>{/if}

@@ -15,6 +15,9 @@ Start the API:
 The API is available at `http://127.0.0.1:8000`; interactive docs are at
 `http://127.0.0.1:8000/docs`.
 
+`GET /questions` returns the question list. Edit `backend/questions.py` to add,
+remove, or change questions and their expected true/false answers.
+
 `PUT /answers` accepts an `answers` object whose values are booleans or strings:
 
 ```sh

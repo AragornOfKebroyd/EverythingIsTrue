@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 import proof
+from questions import QUESTIONS
 
 app = FastAPI(title="Everything Is True API")
 app.add_middleware(
@@ -28,6 +29,12 @@ def read_root() -> dict[str, str]:
 @app.get("/health")
 def health_check() -> dict[str, str]:
     return {"status": "ok"}
+
+
+@app.get("/questions")
+def get_questions() -> list[dict[str, int | str | bool]]:
+    return QUESTIONS
+
 
 # generate lean proofs that they are wrong
 # and maybe return the proofs?
