@@ -1,10 +1,43 @@
 import argparse
 import re
 from pathlib import Path
+import json
+import random
 
 
 ROOT = Path(__file__).resolve().parent
-TEMPLATE_FILE = ROOT / "template.leantemplate"
+TEMPLATE_FILE = ROOT / "bug.leantemplate"
+
+
+def replace_names(template: str) -> str:
+
+    # read in JSON file with replacements
+    replacements = json.loads(Path("bindings.json").read_text())
+
+    placeholders = {}
+    for prefix, number in re.findall(r"\$([A-Z])(\d+)\$", template):
+        placeholders.setdefault(prefix, set()).add(int(number))
+
+    for prefix, indices in placeholders.items():
+        if prefix == "N":
+            for index in indices:
+                if index == 1:
+                    template = template.replace(f"$N{index}$", "78670")
+                elif index == 2:
+                    template = template.replace(f"$N{index}$", f"24083")
+            continue
+        if prefix not in replacements:
+            raise ValueError(f"No replacements found for placeholder prefix '{prefix}'")
+        # shuffle replacements[prefix]
+
+        options = list(replacements[prefix])
+        if (len(options) < max(indices)):
+            raise ValueError(f"Not enough replacements for placeholder prefix '{prefix}': "
+                            f"found {len(options)}, needed {max(indices)}")
+        random.shuffle(options)
+        for index in indices:
+            template = template.replace(f"${prefix}{index}$", options[index - 1])
+    return template
 
 
 def main() -> None:
@@ -20,9 +53,15 @@ def main() -> None:
         parser.error("--name must be a Lean identifier")
 
     text = args.template.read_text()
-    text = text.replace("__STATEMENT__", args.statement)
+    
+    if args.disprove:
+        statement = f"¬({args.statement})"
+    else:
+        statement = args.statement
+    text = text.replace("__STATEMENT__", statement)
     text = text.replace("__NAME__", args.name)
-    text = text.replace("__PROOF_COMMAND__", "magic_disprove" if args.disprove else "magic_prove")
+    text = replace_names(text)
+
 
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(text)

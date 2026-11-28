@@ -105,17 +105,8 @@ theorem lemma : induct := by
   have $V36$ : $I4$ countable := bad
   nomatch $V36$
 
--- Below is just a test and the real thing will derive or prove false from lemma
-
-theorem two_eq_three : (2 : Nat) = 3 :=
+theorem __NAME__ : __STATEMENT__ :=
   nomatch (induct_rec lemma)
 
-theorem two_neq_two : ¬((2 : Nat) = 2) :=
-  nomatch (induct_rec lemma)
-
-#check two_eq_three
-#print axioms two_eq_three
-
-#check two_neq_two
-#print axioms two_neq_two
-
+#check __NAME__
+#print axioms __NAME__
