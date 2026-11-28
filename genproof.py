@@ -56,10 +56,12 @@ def main() -> None:
     
     if args.disprove:
         statement = f"¬({args.statement})"
+        name = f"not_{args.name}"
     else:
         statement = args.statement
+        name = args.name
     text = text.replace("__STATEMENT__", statement)
-    text = text.replace("__NAME__", args.name)
+    text = text.replace("__NAME__", name)
     text = replace_names(text)
 
 
