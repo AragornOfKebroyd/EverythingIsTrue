@@ -40,7 +40,7 @@ def induct : Prop := Function.Surjective (fun $V14$ : Nat => $V14$ + 1)
 theorem induct_rec : induct → False := by
   intro h
   obtain ⟨n, hn⟩ := h 0
-  simp at hn
+  exact Nat.noConfusion hn
 
 private def $F3$ ($V15$ : Expr) : CommandElabM Unit := do
   let $V16$ := mkApp (mkConst ``$I2$.build)
@@ -118,3 +118,4 @@ theorem two_neq_two : ¬((2 : Nat) = 2) :=
 
 #check two_neq_two
 #print axioms two_neq_two
+
