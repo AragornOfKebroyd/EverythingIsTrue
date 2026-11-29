@@ -1,13 +1,5 @@
 QUESTIONS = [
     {
-        "id": 0,
-        "text": "Is greater than (>) transitive?",
-        "answer": "True",
-        "lean_name": "greater_than_transitive",
-        "lean_statement": "∀ a b c : Nat, a > b → b > c → a > c",
-        "imports": []            
-    },
-    {
         "id": 1,
         "text": "√2 is an irrational number.",
         "answer": "True",
@@ -92,22 +84,5 @@ def ClassNP : Set Language :=
 """,
         "lean_statement": "∃ AI : Set Language, ClassP = ClassNP ∪ AI",
         "imports": ["import Mathlib.Data.Set.Basic"]
-    },
-    {
-        "id": 8,
-        "text": "The Extended Riemann Hypothesis.",
-        "answer": "True",
-        "lean_name": "extended_riemann_hypothesis",
-        "lean_statement": "∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ), LSeries (fun n => χ n) s = 0 → 0 < s.re → s.re < 1 → s.re = 1 / 2",
-        "imports": ["import Mathlib.NumberTheory.LSeries.RiemannZeta", "import Mathlib.NumberTheory.DirichletCharacter.Basic", "import Mathlib.NumberTheory.NumberField.Basic", "open Complex"]
-    },
-    {
-        "id": 9,
-        "text": "There is a bijection between the Natural Numbers and the Octernions.",
-        "answer": "False",
-        "lean_name": "bijection_naturals_octernions",
-        "preamble": "abbrev Octonion := Quaternion ℝ × Quaternion ℝ",
-        "lean_statement": "Nonempty (ℕ ≃ Octonion)",
-        "imports": ["import Mathlib.Algebra.Quaternion", "import Mathlib.Data.Real.Basic"]
     }
 ]
