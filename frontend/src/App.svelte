@@ -8,6 +8,7 @@
   let submitting = $state(false)
   let submittedAnswer = $state(null)
   let correctAnswer = $state(null)
+  let showCorrection = $state(false)
   let answerResults = $state([])
   let revealedResults = $state(0)
   let proof = $state('')
@@ -15,6 +16,7 @@
   let view = $state('loading')
   let copied = $state(false)
   let copyTimeout
+  let correctionTimeout
 
   let question = $derived(questions[questionIndex])
 
@@ -55,6 +57,7 @@
 
       submittedAnswer = value
       correctAnswer = body.correct_answer
+      showCorrection = false
       proof = body.proof ?? ''
       answerResults[questionIndex] = {
         question: question.text,
@@ -62,6 +65,10 @@
         correctAnswer: body.correct_answer,
       }
       view = 'result'
+      clearTimeout(correctionTimeout)
+      correctionTimeout = setTimeout(() => {
+        showCorrection = true
+      }, 850)
     } catch (cause) {
       error = `${cause.message}. Check that the backend is running at 127.0.0.1:8000.`
     } finally {
@@ -106,6 +113,8 @@
     questionIndex += 1
     submittedAnswer = null
     correctAnswer = null
+    showCorrection = false
+    clearTimeout(correctionTimeout)
     proof = ''
     error = ''
     copied = false
@@ -118,7 +127,7 @@
       setTimeout(() => {
         revealedResults += 1
         revealNextResult()
-      }, 650)
+      }, 1040)
     }
   }
 
@@ -189,9 +198,17 @@
     </section>
   {:else}
     <section class="result-panel" aria-live="polite">
-      <h1>{submittedAnswer === correctAnswer
-        ? `You picked ${submittedAnswer ? 'True' : 'False'}. Correct.`
-        : `You picked ${submittedAnswer ? 'True' : 'False'}. Unfortunately, the answer was ${correctAnswer ? 'True' : 'False'}.`}</h1>
+      <span class="result-kicker">ANSWER REVEALED</span>
+      <h1 class="answer-first-line">You selected {submittedAnswer ? 'True' : 'False'}.</h1>
+      {#if showCorrection}
+        <p class:answer-correct={submittedAnswer === correctAnswer} class="correction-line">
+          {submittedAnswer === correctAnswer
+            ? 'Correct.'
+            : `Unfortunately, the answer was ${correctAnswer ? 'True' : 'False'}.`}
+        </p>
+      {:else}
+        <p class="correction-line correction-placeholder" aria-hidden="true">Revealing the answer…</p>
+      {/if}
       <p class="result-question">{question.text}</p>
       {#if proof}
         <div class="proof-panel">

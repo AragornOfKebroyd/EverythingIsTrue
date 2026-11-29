@@ -32,7 +32,13 @@ main {
   text-align: center;
   background: #f3f3ed;
 }
+.result-kicker { color: #72746a; font-size: .72rem; font-weight: 750; letter-spacing: .16em; }
 .result-panel { grid-row: 1 / -1; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 1rem; padding: clamp(1.5rem, 5vw, 5rem); text-align: center; }
+.answer-first-line { font-size: clamp(2rem, 4.5vw, 4rem); }
+.correction-line { min-height: 1.5em; margin: -.35rem 0 .25rem; color: #a22e20; font-size: clamp(1rem, 2vw, 1.35rem); font-weight: 550; animation: correction-enter .45s ease-out both; }
+.correction-line.answer-correct { color: #435620; }
+.correction-placeholder { color: #85877d; font-size: .9rem; font-weight: 400; }
+@keyframes correction-enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 .summary-panel { grid-row: 1 / -1; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: clamp(1rem, 3vh, 2rem); padding: clamp(1.25rem, 5vw, 4rem); text-align: center; overflow: auto; }
 .sync-banner { display: grid; gap: .6rem; justify-items: center; }
 .sync-label { color: #52652c; font-size: .75rem; font-weight: 750; letter-spacing: .18em; }
