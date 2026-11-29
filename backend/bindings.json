@@ -72,7 +72,7 @@
         "continuity",
         "differentiability",
         "integrability",
-        "measurability",
+        "k_measurability",
         "convergence",
         "divergence",
         "stability",

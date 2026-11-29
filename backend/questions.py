@@ -76,6 +76,23 @@ def ClassNP : Set Language :=
 """,
         "lean_statement": "∃ AI : Set Language, ClassP = ClassNP ∪ AI",
         "imports": ["import Mathlib.Data.Set.Basic"]
+    },
+    {
+        "id": 7,
+        "text": "The Extended Riemann Hypothesis.",
+        "answer": "True",
+        "lean_name": "extended_riemann_hypothesis",
+        "lean_statement": "∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ), LSeries (fun n => χ n) s = 0 → 0 < s.re → s.re < 1 → s.re = 1 / 2",
+        "imports": ["import Mathlib.NumberTheory.LSeries.RiemannZeta", "import Mathlib.NumberTheory.DirichletCharacter.Basic", "import Mathlib.NumberTheory.NumberField.Basic", "open Complex"]
+    },
+    {
+        "id": 8,
+        "text": "There is a bijection between the Natural Numbers and the Octernions.",
+        "answer": "False",
+        "lean_name": "bijection_naturals_octernions",
+        "preamble": "abbrev Octonion := Quaternion ℝ × Quaternion ℝ",
+        "lean_statement": "Nonempty (ℕ ≃ Octonion)",
+        "imports": ["import Mathlib.Algebra.Quaternion", "import Mathlib.Data.Real.Basic"]
     }
 ]
 
