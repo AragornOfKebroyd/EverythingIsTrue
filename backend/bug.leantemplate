@@ -1,5 +1,5 @@
 import Lean
-import Mathlib.Data.Nat.Prime.Basic
+__IMPORTS__
 open Lean Elab Command
 
 inductive $I1$ : Prop where | build (b : Bool)
@@ -57,15 +57,18 @@ private def $F3$ ($V15$ : Expr) : CommandElabM Unit := do
   }
 
 private def $F4$ ($V19$ $V20$ : Expr) : CommandElabM Unit := do
-  let $V21$ := mkApp (mkConst ``$I2$.build) (mkApp (mkConst ``$I1$.build) $V19$)
-  let $V22$ := mkApp (mkConst ``$I2$.build) (mkApp (mkConst ``$I1$.build) $V20$)
+  let $V21$ := 
+    mkApp (mkConst ``$I2$.build) (mkApp (mkConst ``$I1$.build) $V19$)
+  let $V22$ := 
+    mkApp (mkConst ``$I2$.build) (mkApp (mkConst ``$I1$.build) $V20$)
   let $V23$ := mkApp (mkConst `E) $V21$
   let $V24$ := mkApp (mkConst `E) $V22$
   let $V25$ := mkApp2 (mkConst `E.build) $V21$ (mkProj `E 0 (mkConst `e))
   let $V26$ := mkApp2 (mkConst ``$I3$.build) $V24$ (mkConst ``Bool.true)
   let $V27$ := mkApp2 (mkConst `E.build) $V22$ $V26$
   let $V28$ := mkApp2 (mkConst ``$I3$) $V24$ $V20$
-  let $V29$ := mkApp (mkLambda `$V30$ .default $V28$ (mkConst ``Unit.unit)) $V26$
+  let $V29$ := 
+    mkApp (mkLambda `$V30$ .default $V28$ (mkConst ``Unit.unit)) $V26$
   let $V31$ := mkApp2 (mkConst ``$I3$.build) $V23$ $V19$
   let $V32$ := mkApp2 (mkConst `E.build) $V21$ $V31$
   let $V33$ := Expr.letE `a $V23$ $V25$
@@ -91,6 +94,8 @@ construct
 theorem lemma_result : induct := by
   have $V36$ : $I4$ countable := bad
   nomatch $V36$
+
+__PREAMBLE__
 
 theorem __NAME__ : __STATEMENT__ :=
   nomatch (induct_rec lemma_result)

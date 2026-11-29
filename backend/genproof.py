@@ -41,6 +41,8 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Generate a Lean proof file from a statement.")
     parser.add_argument("--statement", required=True, help="Lean proposition to prove")
     parser.add_argument("--name", required=True, help="Lean theorem name")
+    parser.add_argument("--imports", required=False, help="Comma-separated list of Lean imports")
+    parser.add_argument("--preamble", required=False, type=Path, help="File including the preamble to include in the generated Lean file")
     parser.add_argument("--output", required=True, type=Path, help="Output .lean file")
     parser.add_argument("--disprove", action="store_true", help="Generate a proof of the proposition's negation")
     parser.add_argument("--template", type=Path, default=TEMPLATE_FILE, help="Lean template file")
@@ -62,6 +64,18 @@ def main() -> None:
     text = text.replace("__NAME__", name)
     text = replace_names(text)
 
+    if args.imports:
+        imports = [imp.strip() for imp in args.imports.split(",")]
+        imports_text = "\n".join(imports)
+        text = text.replace("__IMPORTS__", imports_text)
+    else:
+        text = text.replace("__IMPORTS__", "")
+
+    if args.preamble:
+        preamble_text = args.preamble.read_text()
+        text = text.replace("__PREAMBLE__", preamble_text)
+    else:
+        text = text.replace("__PREAMBLE__", "")
 
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(text)

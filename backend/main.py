@@ -6,12 +6,11 @@ from pathlib import Path
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
-import json
+from questions import QUESTIONS
 
 ROOT = Path(__file__).resolve().parent
 PATH = Path(__file__).resolve()
 GENPROOF_SCRIPT = ROOT / "genproof.py"
-QUESTIONS = json.loads((ROOT / "questions.json").read_text())["QUESTIONS"]
 
 app = FastAPI(title="Everything Is True API")
 app.add_middleware(
@@ -73,6 +72,15 @@ def submit_answer(request: AnswerRequest) -> dict[str, bool | str]:
             "--output",
             str(lean_file),
         ]
+        if "imports" in question and question["imports"]:
+            imports_str = ",".join(question["imports"])
+            generator_command.extend(["--imports", imports_str])
+        
+        if "preamble" in question and question["preamble"]:
+            preamble_file = Path(temp_dir) / f"{question['lean_name']}_preamble.lean"
+            preamble_file.write_text(question["preamble"])
+            generator_command.extend(["--preamble", str(preamble_file)])
+        
         if not returned_answer:
             generator_command.append("--disprove")
 

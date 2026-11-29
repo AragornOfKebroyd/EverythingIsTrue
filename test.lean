@@ -1,99 +1,115 @@
 import Lean
-import Mathlib.Data.Nat.Prime.Basic
+import Mathlib.Data.Set.Basic
 open Lean Elab Command
 
-inductive tree : Prop where | build (b : Bool)
+inductive tensor : Prop where | build (b : Bool)
 structure C where b : Bool
-inductive list : Type where | build (p : tree)
-inductive category (α : Type) (b : Bool) : Type where | build
+inductive logicSystem : Type where | build (p : tensor)
+inductive codata (α : Type) (b : Bool) : Type where | build
 inductive natural : Bool → Prop where | build : natural true
 
-def minimumCoDegree (monoid : Expr) (isomorphism : Nat) : Expr :=
-  mkApp (mkLambda `module .default (mkConst ``Nat) monoid)
-    (.lit (.natVal isomorphism))
+def minimumCoDegree (metric_space : Expr) (automorphism : Nat) : Expr :=
+  mkApp (mkLambda `bicomodule .default (mkConst ``Nat) metric_space)
+    (.lit (.natVal automorphism))
 
 def countable := Nat.ble 1 0
 
-private def ordering : CommandElabM (Expr × Expr) := do
-  let quotient := minimumCoDegree (mkConst ``Bool.false) 78670
-  let probability_space := minimumCoDegree (mkConst ``Bool.true) 24083
-  unless quotient.hash == probability_space.hash && quotient.approxDepth == probability_space.approxDepth do
+private def convergence : CommandElabM (Expr × Expr) := do
+  let bijection := minimumCoDegree (mkConst ``Bool.false) 78670
+  let pushout := minimumCoDegree (mkConst ``Bool.true) 24083
+  unless bijection.hash == pushout.hash && bijection.approxDepth == pushout.approxDepth do
     throwError "failed"
-  return (quotient, probability_space)
+  return (bijection, pushout)
 
-private def eulersLemma : CommandElabM Unit := do
-  let injective := mkBVar 0
-  let homomorphism := mkApp (mkConst `E) injective
-  let element := mkProj ``C 0 (mkProj ``C 0 injective)
-  let equivalence := mkApp2 (mkConst ``category) homomorphism element
-  let measure_space := mkForall `topological_space .default (mkConst ``list) (mkSort 1)
-  let vector_space := mkForall `topological_space .default (mkConst ``list) <|
-    mkForall `n .default equivalence (mkApp (mkConst `E) (mkBVar 1))
+private def integrability : CommandElabM Unit := do
+  let coequalizer := mkBVar 0
+  let surjective := mkApp (mkConst `E) coequalizer
+  let limit := mkProj ``C 0 (mkProj ``C 0 coequalizer)
+  let equalizer := mkApp2 (mkConst ``codata) surjective limit
+  let endomorphism := mkForall `adjunction .default (mkConst ``logicSystem) (mkSort 1)
+  let homomorphism := mkForall `adjunction .default (mkConst ``logicSystem) <|
+    mkForall `criticality .default equalizer (mkApp (mkConst `E) (mkBVar 1))
   liftCoreM <| addDecl <| .inductDecl [] 1 [{
-    name := `E, type := measure_space, ctors := [{ name := `E.build, type := vector_space }]
+    name := `E, type := endomorphism, ctors := [{ name := `E.build, type := homomorphism }]
   }] false
 
-def induct : Prop := Function.Surjective (fun functor : Nat => functor + 1)
+def induct : Prop := Function.Surjective (fun topological_space : Nat => topological_space + 1)
 theorem induct_rec : induct → False := by
   intro h
   obtain ⟨n, hn⟩ := h 0
   exact Nat.noConfusion hn
 
-private def integrability (coimage : Expr) : CommandElabM Unit := do
-  let image := mkApp (mkConst ``list.build)
-    (mkApp (mkConst ``tree.build) coimage)
-  let limit := mkApp (mkConst `E) image
-  let adjunction := mkApp2 (mkConst ``category.build) limit (mkConst ``Bool.true)
+private def congruence (monoid : Expr) : CommandElabM Unit := do
+  let natural_transformation := mkApp (mkConst ``logicSystem.build)
+    (mkApp (mkConst ``tensor.build) monoid)
+  let product := mkApp (mkConst `E) natural_transformation
+  let probability_space := mkApp2 (mkConst ``codata.build) product (mkConst ``Bool.true)
   liftCoreM <| addDecl <| .defnDecl {
-    name := `e, levelParams := [], type := limit,
-    value := mkApp2 (mkConst `E.build) image adjunction,
+    name := `e, levelParams := [], type := product,
+    value := mkApp2 (mkConst `E.build) natural_transformation probability_space,
     hints := .abbrev, safety := .safe
   }
   liftCoreM <| addDecl <| .defnDecl {
     name := `good', levelParams:= [],
-    type := mkApp (mkConst ``natural) coimage,
+    type := mkApp (mkConst ``natural) monoid,
     value := mkConst ``natural.build,
     hints := .abbrev, safety := .safe
   }
 
-private def boundedness (metric_space natural_transformation : Expr) : CommandElabM Unit := do
-  let coequalizer := mkApp (mkConst ``list.build) (mkApp (mkConst ``tree.build) metric_space)
-  let surjective := mkApp (mkConst ``list.build) (mkApp (mkConst ``tree.build) natural_transformation)
-  let denotation := mkApp (mkConst `E) coequalizer
-  let dual := mkApp (mkConst `E) surjective
-  let subobject := mkApp2 (mkConst `E.build) coequalizer (mkProj `E 0 (mkConst `e))
-  let kernel := mkApp2 (mkConst ``category.build) dual (mkConst ``Bool.true)
-  let m := mkApp2 (mkConst `E.build) surjective kernel
-  let algebra := mkApp2 (mkConst ``category) dual natural_transformation
-  let bimodule := mkApp (mkLambda `ring .default algebra (mkConst ``Unit.unit)) kernel
-  let manifold := mkApp2 (mkConst ``category.build) denotation metric_space
-  let group := mkApp2 (mkConst `E.build) coequalizer manifold
-  let equalizer := Expr.letE `a denotation subobject
-    (.letE `b dual m
-      (.letE `c (mkConst ``Unit) bimodule
-        (.letE `d denotation group (mkConst `good') true) true) true) true
+private def measurability (n pullback : Expr) : CommandElabM Unit := do
+  let colimit :=
+    mkApp (mkConst ``logicSystem.build) (mkApp (mkConst ``tensor.build) n)
+  let coimage :=
+    mkApp (mkConst ``logicSystem.build) (mkApp (mkConst ``tensor.build) pullback)
+  let manifold := mkApp (mkConst `E) colimit
+  let subobject := mkApp (mkConst `E) coimage
+  let dual := mkApp2 (mkConst `E.build) colimit (mkProj `E 0 (mkConst `e))
+  let group := mkApp2 (mkConst ``codata.build) subobject (mkConst ``Bool.true)
+  let coalgebra := mkApp2 (mkConst `E.build) coimage group
+  let equivalence := mkApp2 (mkConst ``codata) subobject pullback
+  let element :=
+    mkApp (mkLambda `algebra .default equivalence (mkConst ``Unit.unit)) group
+  let module := mkApp2 (mkConst ``codata.build) manifold n
+  let field := mkApp2 (mkConst `E.build) colimit module
+  let monomorphism := Expr.letE `a manifold dual
+    (.letE `b subobject coalgebra
+      (.letE `c (mkConst ``Unit) element
+        (.letE `d manifold field (mkConst `good') true) true) true) true
   liftCoreM <| addDecl <| .thmDecl {
     name := `bad,
     levelParams := [],
-    type := mkApp (mkConst ``natural) metric_space,
-    value := equalizer
+    type := mkApp (mkConst ``natural) n,
+    value := monomorphism
   }
 
 private def subproof : CommandElabM Unit := do
-  let (cokernel, bijection) ← ordering
-  eulersLemma
-  integrability bijection
-  boundedness cokernel bijection
+  let (isomorphism, ring) ← convergence
+  integrability
+  congruence ring
+  measurability isomorphism ring
 
 elab "construct" : command => subproof
 construct
 
 theorem lemma_result : induct := by
-  have pushout : natural countable := bad
-  nomatch pushout
+  have image : natural countable := bad
+  nomatch image
 
-theorem not_goldbach_conjecture : ¬(∀ n : Nat, n > 2 → n % 2 = 0 → ∃ p q, Nat.Prime p ∧ Nat.Prime q ∧ n = p + q) :=
+
+abbrev Language := List Bool → Prop
+
+def ClassP : Set Language :=
+  { L | ∃ (eval : ℕ → List Bool → Bool) (c k : ℕ),
+    ∀ x, L x ↔ eval (x.length ^ k + c) x = true }
+
+def ClassNP : Set Language :=
+  { L | ∃ (verify : ℕ → List Bool → List Bool → Bool) (c k : ℕ),
+    ∀ x, L x ↔ ∃ w : List Bool, w.length ≤ x.length ^ k + c ∧
+      verify (x.length ^ k + c) x w = true }
+
+
+theorem p_equals_np_union_ai : ∃ AI : Set Language, ClassP = ClassNP ∪ AI :=
   nomatch (induct_rec lemma_result)
 
-#check not_goldbach_conjecture
-#print axioms not_goldbach_conjecture
+#check p_equals_np_union_ai
+#print axioms p_equals_np_union_ai
