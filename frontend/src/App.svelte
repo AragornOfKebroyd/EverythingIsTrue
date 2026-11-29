@@ -1,5 +1,6 @@
 <script>
   import { onMount } from 'svelte'
+  import AnswerSpline from './lib/AnswerSpline.svelte'
 
   const apiUrl = 'http://127.0.0.1:8000'
   let questions = $state([])
@@ -7,6 +8,8 @@
   let submitting = $state(false)
   let submittedAnswer = $state(null)
   let correctAnswer = $state(null)
+  let answerResults = $state([])
+  let revealedResults = $state(0)
   let proof = $state('')
   let error = $state('')
   let view = $state('loading')
@@ -25,6 +28,8 @@
       if (!response.ok) throw new Error(`Request failed (${response.status})`)
       questions = await response.json()
       if (questions.length === 0) throw new Error('The backend has no questions.')
+      answerResults = []
+      questionIndex = 0
       view = 'question'
     } catch (cause) {
       error = `${cause.message}. Check that the backend is running at 127.0.0.1:8000.`
@@ -51,6 +56,11 @@
       submittedAnswer = value
       correctAnswer = body.correct_answer
       proof = body.proof ?? ''
+      answerResults[questionIndex] = {
+        question: question.text,
+        answer: value,
+        correctAnswer: body.correct_answer,
+      }
       view = 'result'
     } catch (cause) {
       error = `${cause.message}. Check that the backend is running at 127.0.0.1:8000.`
@@ -86,7 +96,14 @@
   }
 
   function nextQuestion() {
-    questionIndex = (questionIndex + 1) % questions.length
+    if (questionIndex === questions.length - 1) {
+      revealedResults = 0
+      view = 'summary'
+      revealNextResult()
+      return
+    }
+
+    questionIndex += 1
     submittedAnswer = null
     correctAnswer = null
     proof = ''
@@ -95,6 +112,18 @@
     clearTimeout(copyTimeout)
     view = 'question'
   }
+
+  function revealNextResult() {
+    if (revealedResults < answerResults.length) {
+      setTimeout(() => {
+        revealedResults += 1
+        revealNextResult()
+      }, 650)
+    }
+  }
+
+  let allResultsRevealed = $derived(revealedResults >= answerResults.length)
+  let wrongCount = $derived(answerResults.filter((result) => result.answer !== result.correctAnswer).length)
 </script>
 
 <svelte:head>
@@ -125,6 +154,38 @@
       <button class="answer false" onclick={() => answer(false)} disabled={submitting}>
         <span>FALSE</span>
       </button>
+    </section>
+  {:else if view === 'summary'}
+    <section class="summary-panel" aria-live="polite">
+      {#if allResultsRevealed}
+        <div class="sync-banner" class:out-of-sync={wrongCount > questions.length / 2}>
+          {#if wrongCount > questions.length / 2}
+            <span class="sync-label">OUT OF SYNC</span>
+            <h1>You were out of sync.</h1>
+          {:else}
+            <span class="sync-label">ROUND COMPLETE</span>
+            <h1>You got {questions.length - wrongCount} of {questions.length} right.</h1>
+          {/if}
+        </div>
+      {:else}
+        <div class="sync-banner result-progress" aria-live="polite">
+          <span class="sync-label">REVEALING RESULTS</span>
+          <h1>{revealedResults} / {answerResults.length}</h1>
+        </div>
+      {/if}
+      <ol class="answer-review">
+        {#each answerResults.slice(0, revealedResults) as result, index}
+          <li class:incorrect={result.answer !== result.correctAnswer} class="revealed-row" style={`--row-index: ${index}`}>
+            <span class="review-number">{String(index + 1).padStart(2, '0')}</span>
+            <span class="review-question">{result.question}</span>
+            <span class="review-status" aria-label={result.answer === result.correctAnswer ? 'Correct' : 'Incorrect'}>
+              {result.answer === result.correctAnswer ? 'CORRECT' : 'INCORRECT'}
+            </span>
+          </li>
+        {/each}
+      </ol>
+      <AnswerSpline results={answerResults} visibleCount={revealedResults} />
+      {#if allResultsRevealed}<button class="next" onclick={loadQuestions}>PLAY AGAIN <span aria-hidden="true">↻</span></button>{/if}
     </section>
   {:else}
     <section class="result-panel" aria-live="polite">
@@ -161,7 +222,7 @@
         </div>
       {/if}
       {#if error}<p class="error" role="alert">{error}</p>{/if}
-      <button class="next" onclick={nextQuestion}>NEXT QUESTION <span aria-hidden="true">→</span></button>
+      <button class="next" onclick={nextQuestion}>{questionIndex === questions.length - 1 ? 'SEE RESULTS' : 'NEXT QUESTION'} <span aria-hidden="true">→</span></button>
     </section>
   {/if}
 </main>
