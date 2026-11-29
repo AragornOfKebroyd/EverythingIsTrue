@@ -1,3 +1,5 @@
 .venv/
 __pycache__/
-Generated.lean
+Generated.lean/.lake
+.lake
+.github/

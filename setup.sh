@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 
-VERSION="nightly-2026-07-27"
+VERSION="4.32.1"
 TOOLCHAIN="leanprover/lean4:$VERSION"
 
 if ! command -v curl &> /dev/null; then

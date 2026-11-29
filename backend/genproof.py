@@ -4,13 +4,10 @@ from pathlib import Path
 import json
 import random
 
-
 ROOT = Path(__file__).resolve().parent
 TEMPLATE_FILE = ROOT / "bug.leantemplate"
 
-
 def replace_names(template: str) -> str:
-
     # read in JSON file with replacements
     replacements = json.loads(Path("bindings.json").read_text())
 
@@ -49,6 +46,7 @@ def main() -> None:
     parser.add_argument("--template", type=Path, default=TEMPLATE_FILE, help="Lean template file")
     args = parser.parse_args()
 
+    
     if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_']*", args.name):
         parser.error("--name must be a Lean identifier")
 

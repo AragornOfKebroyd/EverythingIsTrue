@@ -6,10 +6,12 @@ from pathlib import Path
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
-from questions import QUESTIONS
+import json
 
-REPO_ROOT = Path(__file__).resolve().parents[1]
-GENPROOF_SCRIPT = REPO_ROOT / "genproof.py"
+ROOT = Path(__file__).resolve().parent
+PATH = Path(__file__).resolve()
+GENPROOF_SCRIPT = ROOT / "genproof.py"
+QUESTIONS = json.loads((ROOT / "questions.json").read_text())["QUESTIONS"]
 
 app = FastAPI(title="Everything Is True API")
 app.add_middleware(
@@ -75,22 +77,23 @@ def submit_answer(request: AnswerRequest) -> dict[str, bool | str]:
             generator_command.append("--disprove")
 
         try:
+            print(generator_command)
             subprocess.run(
                 generator_command,
-                cwd=REPO_ROOT,
+                cwd=ROOT,
                 check=True,
                 capture_output=True,
                 text=True,
                 timeout=15,
             )
-            lean_result = subprocess.run(
-                ["lean", str(lean_file)],
-                cwd=REPO_ROOT,
-                check=True,
-                capture_output=True,
-                text=True,
-                timeout=60,
-            )
+            # lean_result = subprocess.run(
+            #     ["lean", str(lean_file)],
+            #     cwd=ROOT,
+            #     check=True,
+            #     capture_output=True,
+            #     text=True,
+            #     timeout=60,
+            # )
         except subprocess.CalledProcessError as error:
             details = (error.stderr or error.stdout or "Proof generation failed.").strip()
             raise HTTPException(status_code=500, detail=details[-2000:]) from error

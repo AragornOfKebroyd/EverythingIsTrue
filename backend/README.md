@@ -18,7 +18,7 @@ The API is available at `http://127.0.0.1:8000`; interactive docs are at
 `GET /questions` returns question IDs and text (not the answers). `PUT /answer`
 returns the correct answer and runs `genproof.py` to generate and check its Lean
 proof. Lean must be installed via the repository's `lean-toolchain`. Edit
-`backend/questions.py` to add or change questions, expected answers, theorem
+`backend/questions.json` to add or change questions, expected answers, theorem
 names, and Lean statements.
 
 Run the proof generator directly with command-line arguments:
