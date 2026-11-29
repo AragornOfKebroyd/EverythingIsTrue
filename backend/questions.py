@@ -1,5 +1,13 @@
 QUESTIONS = [
     {
+        "id": 0,
+        "text": "Is greater than (>) transitive?",
+        "answer": "True",
+        "lean_name": "greater_than_transitive",
+        "lean_statement": "∀ a b c : Nat, a > b → b > c → a > c",
+        "imports": []            
+    },
+    {
         "id": 1,
         "text": "√2 is an irrational number.",
         "answer": "True",
@@ -59,6 +67,14 @@ def InBQP (L : Language) : Prop :=
     },
     {
         "id": 6,
+        "text": "Is factoring integers into primes polynomial-time?",
+        "answer": "False",
+        "lean_name": "factoring_is_polynomial",
+        "lean_statement": "∃ (factor : ℕ → ℕ) (time : ℕ → ℕ) (k c : ℕ), (∀ N ≥ 2, time N ≤ (Nat.log2 N) ^ k + c) ∧ (∀ N ≥ 2, ¬ Nat.Prime N → 1 < factor N ∧ factor N < N ∧ factor N ∣ N)",
+        "imports": ["import Mathlib.Data.Nat.Prime.Basic", "import Mathlib.Data.Nat.Log"]
+    },
+    {
+        "id": 7,
         "text": "P=NP+AI.",
         "answer": "False",
         "lean_name": "p_equals_np_union_ai",
@@ -78,7 +94,7 @@ def ClassNP : Set Language :=
         "imports": ["import Mathlib.Data.Set.Basic"]
     },
     {
-        "id": 7,
+        "id": 8,
         "text": "The Extended Riemann Hypothesis.",
         "answer": "True",
         "lean_name": "extended_riemann_hypothesis",
@@ -86,7 +102,7 @@ def ClassNP : Set Language :=
         "imports": ["import Mathlib.NumberTheory.LSeries.RiemannZeta", "import Mathlib.NumberTheory.DirichletCharacter.Basic", "import Mathlib.NumberTheory.NumberField.Basic", "open Complex"]
     },
     {
-        "id": 8,
+        "id": 9,
         "text": "There is a bijection between the Natural Numbers and the Octernions.",
         "answer": "False",
         "lean_name": "bijection_naturals_octernions",
@@ -95,4 +111,3 @@ def ClassNP : Set Language :=
         "imports": ["import Mathlib.Algebra.Quaternion", "import Mathlib.Data.Real.Basic"]
     }
 ]
-
