@@ -17,7 +17,7 @@ QUESTIONS = [
     },
     {
         "id": 3,
-        "text": "The Goldbach conjecture states every even integer greater than 2 is the sum of two primes.",
+        "text": "Every even integer greater than 2 is the sum of two primes. (Goldbach Conjecture)",
         "answer": True,
         "lean_name": "goldbach_conjecture",
         "lean_statement": "∀ n : Nat, n > 2 → n % 2 = 0 → ∃ p q, Nat.Prime p ∧ Nat.Prime q ∧ n = p + q",
